@@ -1,0 +1,37 @@
+@import "@xyflow/react/dist/style.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: #080a10; color: #dbe2ef; }
+body {
+  background-image: radial-gradient(rgba(139, 92, 246, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+button, select { font: inherit; }
+.react-flow {
+  background: transparent;
+  --xy-edge-stroke: #55617a;
+  --xy-edge-stroke-width: 1.5;
+  --xy-handle-background-color: #8b5cf6;
+  --xy-node-border: 1px solid #334155;
+  --xy-node-background-color: #10131c;
+  --xy-node-color: #dbe2ef;
+  --xy-node-box-shadow: 0 8px 24px rgba(0,0,0,.3);
+}
+.react-flow__node { border-radius: 12px; font-size: 11px; }
+.react-flow__edge.reachable-unused path { stroke-dasharray: 5 5; }
+.react-flow__edge.guard path { stroke: #64748b; }
+.react-flow__controls { background: #111827; border: 1px solid #263044; }
+.react-flow__controls button { background: #111827; color: #cbd5e1; border-bottom: 1px solid #263044; fill: #cbd5e1; }
+.scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}

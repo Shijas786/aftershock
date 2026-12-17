@@ -1,0 +1,46 @@
+{
+  "name": "aftershock",
+  "version": "1.0.0",
+  "description": "Aftershock release-impact simulator with independently verified Savant predictions",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --import tsx --test tests/*.test.ts",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "benchmark:offline": "tsx scripts/benchmark-offline.ts",
+    "benchmark:live": "tsx scripts/benchmark-live.ts",
+    "reproduce": "tsx scripts/reproduce.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@xyflow/react": "12.8.2",
+    "date-base": "npm:date-fns@2.28.0",
+    "date-candidate": "npm:date-fns@2.29.1",
+    "date-repaired": "npm:date-fns@2.29.2",
+    "lucide-react": "0.468.0",
+    "next": "15.5.31",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "@types/react": "19.0.2",
+    "@types/react-dom": "19.0.2",
+    "autoprefixer": "10.4.20",
+    "postcss": "8.5.23",
+    "tailwindcss": "3.4.17",
+    "tsx": "4.23.16",
+    "typescript": "5.7.2"
+  },
+  "overrides": {
+    "postcss": "8.5.23"
+  }
+}

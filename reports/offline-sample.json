@@ -1,0 +1,206 @@
+{
+  "generatedAt": "2026-12-17T23:56:28.720Z",
+  "mode": "offline",
+  "note": "No model predictions are fabricated. Live-only methods remain N/A until SUBQ_API_KEY is supplied and a live run is explicitly approved.",
+  "results": [
+    {
+      "experimentId": "calendar-release",
+      "seed": "aftershock-seed-1970",
+      "corpus": {
+        "files": 60,
+        "bytes": 136207,
+        "sha256": "9b85fc947193468226d648527de7882931ae06da30a7e7b2cf2ac8be5620e1e8",
+        "scaleNote": "Dataset exceeds small byte-cap baseline."
+      },
+      "truth": {
+        "affected": [
+          "C-01",
+          "C-02",
+          "C-05",
+          "C-06",
+          "C-07",
+          "C-10"
+        ],
+        "unaffected": [
+          "C-03",
+          "C-04",
+          "C-08",
+          "C-09",
+          "C-11",
+          "C-12"
+        ],
+        "exceptionCount": 5,
+        "wrongValueCount": 1,
+        "totalCases": 24
+      },
+      "repair": {
+        "mode": "library-release",
+        "verified": true,
+        "remainingMismatches": []
+      },
+      "consumerMigrationRepair": {
+        "mode": "consumer-migration",
+        "verified": true,
+        "remainingMismatches": []
+      },
+      "negativeControlMismatches": 0,
+      "methods": {
+        "staticControl": {
+          "type": "mechanical reachability",
+          "predictedAffected": [
+            "C-01",
+            "C-02",
+            "C-03",
+            "C-04",
+            "C-05",
+            "C-06",
+            "C-07",
+            "C-08",
+            "C-10",
+            "C-11"
+          ],
+          "score": {
+            "tp": 6,
+            "fp": 4,
+            "fn": 0,
+            "tn": 2,
+            "abstainedAffected": 0,
+            "precision": 0.6,
+            "recall": 1,
+            "exactWitnessRate": 0
+          },
+          "requestCount": 0,
+          "inputTokens": null,
+          "outputTokens": null
+        },
+        "diffOnly": {
+          "status": "not_run_offline",
+          "reason": "requires authorized live Savant request; no fake outcome substituted"
+        },
+        "boundedRetrieval": {
+          "status": "evidence_selection_only_offline",
+          "byteCap": 24000,
+          "selectedFiles": [
+            "fixtures/calendar/calendarConsumers.ts",
+            "node_modules/date-base/intervalToDuration/index.js",
+            "node_modules/date-candidate/intervalToDuration/index.js",
+            "fixtures/calendar/sharedCalendar.ts",
+            "node_modules/date-base/sub/index.js",
+            "fixtures/contracts/inputContract.ts",
+            "fixtures/calendar/preReleaseManifest.ts"
+          ],
+          "selectedBytes": 23612,
+          "coverage": 0.17335379238952478,
+          "reason": "model predictions require authorized live Savant request"
+        },
+        "aftershockFullContext": {
+          "status": "not_run_offline",
+          "reason": "requires authorized live Savant request; no fake outcome substituted"
+        },
+        "ablation": {
+          "withheldFile": "fixtures/calendar/logisticsPolicy.ts",
+          "originalBytes": 136207,
+          "ablatedBytes": 135768,
+          "status": "packet difference measured; prediction delta requires live matched runs"
+        }
+      }
+    },
+    {
+      "experimentId": "scheduling-window",
+      "seed": "aftershock-seed-1970",
+      "corpus": {
+        "files": 4,
+        "bytes": 6829,
+        "sha256": "3a42b513ad3c94e6df4bb53ef4197b42c340caf644b254a39bd35b85fbf5f8a1",
+        "scaleNote": "Dataset fits within many short-context budgets; scale is insufficient for a broad long-context superiority claim."
+      },
+      "truth": {
+        "affected": [
+          "S-01",
+          "S-04",
+          "S-06",
+          "S-08",
+          "S-10",
+          "S-12"
+        ],
+        "unaffected": [
+          "S-02",
+          "S-03",
+          "S-05",
+          "S-07",
+          "S-09",
+          "S-11"
+        ],
+        "exceptionCount": 0,
+        "wrongValueCount": 6,
+        "totalCases": 36
+      },
+      "repair": {
+        "mode": "library-release",
+        "verified": true,
+        "remainingMismatches": []
+      },
+      "consumerMigrationRepair": null,
+      "negativeControlMismatches": 0,
+      "methods": {
+        "staticControl": {
+          "type": "mechanical reachability",
+          "predictedAffected": [
+            "S-01",
+            "S-02",
+            "S-03",
+            "S-04",
+            "S-05",
+            "S-06",
+            "S-07",
+            "S-08",
+            "S-09",
+            "S-10",
+            "S-11",
+            "S-12"
+          ],
+          "score": {
+            "tp": 6,
+            "fp": 6,
+            "fn": 0,
+            "tn": 0,
+            "abstainedAffected": 0,
+            "precision": 0.5,
+            "recall": 1,
+            "exactWitnessRate": 0
+          },
+          "requestCount": 0,
+          "inputTokens": null,
+          "outputTokens": null
+        },
+        "diffOnly": {
+          "status": "not_run_offline",
+          "reason": "requires authorized live Savant request; no fake outcome substituted"
+        },
+        "boundedRetrieval": {
+          "status": "evidence_selection_only_offline",
+          "byteCap": 24000,
+          "selectedFiles": [
+            "fixtures/scheduling/schedulingConsumers.ts",
+            "fixtures/scheduling/tenantPolicies.ts",
+            "fixtures/contracts/inputContract.ts",
+            "fixtures/scheduling/schedulingSdk.ts"
+          ],
+          "selectedBytes": 5936,
+          "coverage": 0.8692341484844047,
+          "reason": "model predictions require authorized live Savant request"
+        },
+        "aftershockFullContext": {
+          "status": "not_run_offline",
+          "reason": "requires authorized live Savant request; no fake outcome substituted"
+        },
+        "ablation": {
+          "withheldFile": "fixtures/scheduling/tenantPolicies.ts",
+          "originalBytes": 6829,
+          "ablatedBytes": 5628,
+          "status": "packet difference measured; prediction delta requires live matched runs"
+        }
+      }
+    }
+  ]
+}
