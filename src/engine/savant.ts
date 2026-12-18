@@ -38,6 +38,53 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+
+async function readStreamingChatResponse(response: Response): Promise<ChatResponse> {
+  if (!response.body) throw new Error("SubQ stream had no response body");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let content = "";
+  let finishReason = "";
+  let usage: Record<string, unknown> | undefined;
+  let doneSeen = false;
+
+  const handleEvent = (event: string) => {
+    for (const line of event.split("\n")) {
+      if (!line.startsWith("data:")) continue;
+      const payload = line.slice(5).trim();
+      if (payload === "[DONE]") {
+        doneSeen = true;
+        continue;
+      }
+      const chunk = JSON.parse(payload) as {
+        choices?: Array<{ delta?: { content?: string | null }; finish_reason?: string | null }>;
+        usage?: Record<string, unknown>;
+      };
+      const choice = chunk.choices?.[0];
+      if (typeof choice?.delta?.content === "string") content += choice.delta.content;
+      if (choice?.finish_reason) finishReason = choice.finish_reason;
+      if (chunk.usage) usage = chunk.usage;
+    }
+  };
+
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let separator = buffer.indexOf("\n\n");
+    while (separator >= 0) {
+      handleEvent(buffer.slice(0, separator));
+      buffer = buffer.slice(separator + 2);
+      separator = buffer.indexOf("\n\n");
+    }
+  }
+  buffer += decoder.decode();
+  if (buffer.trim()) handleEvent(buffer);
+  if (!doneSeen) throw new Error("SubQ stream ended before [DONE]");
+  return { choices: [{ message: { content }, finish_reason: finishReason }], usage };
+}
+
 async function postChatCompletion(body: unknown): Promise<{ status: number; json: ChatResponse; latencyMs: number; attempts: number }> {
   const started = performance.now();
   let attempts = 0;
@@ -52,14 +99,17 @@ async function postChatCompletion(body: unknown): Promise<{ status: number; json
         Authorization: `Bearer ${process.env.SUBQ_API_KEY}`,
         "Content-Type": "application/json"
       },
-      signal: AbortSignal.timeout(240_000),
-      body: JSON.stringify(body)
+      signal: AbortSignal.timeout(600_000),
+      body: JSON.stringify({ ...(body as Record<string, unknown>), stream: true })
     });
     lastStatus = response.status;
     if (response.status !== 429) {
-      const text = await response.text();
-      if (!response.ok) throw new Error(`SubQ API ${response.status}: ${text.slice(0, 500)}`);
-      return { status: response.status, json: JSON.parse(text) as ChatResponse, latencyMs: Math.round(performance.now() - started), attempts };
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(`SubQ API ${response.status}: ${text.slice(0, 500)}`);
+      }
+      const json = await readStreamingChatResponse(response);
+      return { status: response.status, json, latencyMs: Math.round(performance.now() - started), attempts };
     }
     lastText = await response.text();
   }
@@ -112,7 +162,8 @@ export function packetForMethod(
       file.fileId === "fixtures/contracts/inputContract.ts" ||
       file.fileId === "fixtures/calendar/preReleaseManifest.ts" ||
       file.fileId === "fixtures/scheduling/schedulingSdk.ts" ||
-      file.fileId.startsWith("node_modules/date-")
+      file.fileId === "node_modules/date-base/intervalToDuration/index.js" ||
+      file.fileId === "node_modules/date-candidate/intervalToDuration/index.js"
     )).map((file) => file.fileId);
     return { packet: filterPacket(full, include, "packet-v1-diff-only") };
   }
@@ -141,7 +192,8 @@ export async function runLiveSavantReview(
     const roster = experiment.consumers.map((consumer) => ({
       consumerId: consumer.id,
       inputFields: consumer.inputFields,
-      businessContract: consumer.businessContract
+      businessContract: consumer.businessContract,
+      supportedCallPath: consumer.callPath
     }));
     const sharedTask = `Consumer roster and canonical output contract:\n${JSON.stringify(roster, null, 2)}\nReturn one assessment for every consumerId.`;
     const selection = packetForMethod(experimentId, method, options.excludeFileId, Buffer.byteLength(sharedTask, "utf8"));
@@ -169,16 +221,21 @@ export async function runLiveSavantReview(
     }
     const validation = validatePrediction(parsed, experiment, packet);
     if (!validation.prediction) {
-      writeReceipt("prediction", {
+      const invalidReceipt = writeReceipt("prediction", {
         status: "invalid",
         experimentId,
+        evidenceMethod: method,
         packetSha256: packet.sha256,
+        packetBytes: packet.bytes,
         responseSha256: sha256(content),
         errors: validation.errors,
         usage: response.json.usage,
+        latencyMs: response.latencyMs,
         attempts: response.attempts
       });
-      throw new Error(`Savant prediction failed validation: ${validation.errors.slice(0, 5).join("; ")}`);
+      const error = new Error(`Savant prediction failed validation: ${validation.errors.slice(0, 5).join("; ")}`);
+      Object.assign(error, { usage: response.json.usage, latencyMs: response.latencyMs, attempts: response.attempts, invalidPredictionReceipt: invalidReceipt.id });
+      throw error;
     }
     const predictionReceipt = writeReceipt("prediction", {
       status: "sealed",

@@ -45,3 +45,14 @@ Only use this after a real SubQ response exists:
 > “Savant received [actual byte count] bytes of admissible evidence in one request and returned a sealed structured prediction. Aftershock then executed [actual case count] independent cases. It reproduced [actual exact-witness count] affected workflows, missed [actual count], and produced [actual count] false alarms. The comparison table shows whether retrieval did better or worse.”
 
 Do not fill placeholders with imagined values.
+
+## Recorded live reference points — 2026-12-18
+
+These may be cited only as single-trial recorded results, with raw counts beside them:
+
+- Calendar full context: 136,207 evidence bytes; packet `9b85fc9471934682…`; prediction receipt `f3ce0b99-befc-4e2b-bd07-4396d6621a83`; TP 6, FP 0, FN 0; exact witnesses 5/6; 65,843 total tokens; 184.0 seconds.
+- Calendar full ablation without logistics policy: TP 5, FP 0, FN 1; exact witnesses 1/6; C-06 abstained.
+- Scheduling bounded retrieval: 6,829 evidence bytes; packet `3a42b513ad3c94e6…`; prediction receipt `6f8b37a2-04f7-47bd-bf2a-455c12ea323b`; TP 6, FP 0, FN 0; exact witnesses 6/6; 19,807 total tokens; 186.0 seconds.
+- Scheduling ablation without tenant policies: recall 0.00 because every consumer was uncertain; do not present this as proof beyond the single trial.
+
+Receipt files remain local runtime artifacts and are not committed. The committed machine-readable summaries are `reports/live-benchmark-calendar-release.json` and `reports/live-benchmark-scheduling-window.json`.

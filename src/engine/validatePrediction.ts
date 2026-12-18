@@ -4,6 +4,14 @@ import type { ExperimentDefinition, ImpactPrediction } from "./types";
 const verdicts = new Set(["regression", "unaffected", "uncertain"]);
 const failureKinds = new Set(["exception", "wrong_value", "missing_event", "none", "unknown"]);
 
+
+function evidenceGroundedCallStep(step: string, canonical: string[], packet: EvidencePacket): boolean {
+  if (canonical.includes(step)) return true;
+  if (step.length > 180) return false;
+  if (packet.files.some((file) => step === file.fileId || step.startsWith(`${file.fileId}:`))) return true;
+  return step.length >= 6 && /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/.test(step) && packet.text.includes(step);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -61,7 +69,7 @@ export function validatePrediction(
     if (item.verdict === "regression" && consumer) {
       if (callPath.length === 0) errors.push(`${consumerId}: regression callPath empty`);
       for (const step of callPath) {
-        if (!consumer.callPath.includes(step)) errors.push(`${consumerId}: unsupported call path step ${step}`);
+        if (!evidenceGroundedCallStep(step, consumer.callPath, packet)) errors.push(`${consumerId}: unsupported call path step ${step}`);
       }
     }
 

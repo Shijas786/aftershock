@@ -29,11 +29,13 @@ const rows: Array<Record<string, unknown>> = [];
 
 for (const item of methods) {
   const { method, label, excludeFileId } = item;
+  console.error(`[live-benchmark] starting ${label}`);
   try {
     const result = await runLiveSavantReview(experimentId, { confirm: true, method, excludeFileId });
     const predictedAffected = result.prediction.assessments.filter((assessment) => assessment.verdict === "regression").map((assessment) => assessment.consumerId);
     const abstained = result.prediction.assessments.filter((assessment) => assessment.verdict === "uncertain").map((assessment) => assessment.consumerId);
     const exactWitnesses = result.verification.filter((item) => item.reproduced === true).map((item) => String(item.consumerId));
+    console.error(`[live-benchmark] completed ${label}`);
     rows.push({
       method: label,
       status: "completed",
@@ -49,7 +51,17 @@ for (const item of methods) {
       receipts: { prediction: result.receipts.prediction.id, verdict: result.receipts.verdict.id }
     });
   } catch (error) {
-    rows.push({ method: label, status: "failed", error: (error as Error).message });
+    console.error(`[live-benchmark] failed ${label}: ${(error as Error).message}`);
+    const failure = error as Error & { usage?: Record<string, unknown>; latencyMs?: number; attempts?: number; invalidPredictionReceipt?: string };
+    rows.push({
+      method: label,
+      status: "failed",
+      error: failure.message,
+      usage: failure.usage || null,
+      latencyMs: failure.latencyMs || null,
+      attempts: failure.attempts || null,
+      invalidPredictionReceipt: failure.invalidPredictionReceipt || null
+    });
   }
 }
 
@@ -62,5 +74,5 @@ const output = {
   methods: rows
 };
 fs.mkdirSync(path.join(process.cwd(), "reports"), { recursive: true });
-fs.writeFileSync(path.join(process.cwd(), "reports", "live-benchmark.json"), JSON.stringify(output, null, 2));
+fs.writeFileSync(path.join(process.cwd(), "reports", `live-benchmark-${experimentId}.json`), JSON.stringify(output, null, 2));
 console.log(JSON.stringify(output, null, 2));

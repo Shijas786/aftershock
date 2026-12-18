@@ -15,7 +15,7 @@ The project is aimed at the SubQ Contextmaxxing competition, especially Best Cod
 - Twelve executable consumer workflows per experiment, including wrappers, regional or tenant policy indirection, protected callers, exception swallowing, equal endpoints, unused reachability and a path three dependency edges deep.
 - A scrubbed subprocess runner using the same grading logic as the UI. Inputs are bounded key/value strings; no model-generated code is executed.
 - Strict SubQ Savant Chat Completions integration for `subq-savant-1.4` with structured output validation, sealed prediction receipts, usage recording and independent verification.
-- Offline benchmark infrastructure comparing mechanical reverse reachability with live-only Savant methods honestly marked `N/A` until a real request is authorized.
+- Offline benchmark infrastructure comparing mechanical reverse reachability with authorized live Savant methods; failed validation and ablation rows remain visible instead of being converted into passes.
 - Exportable run evidence as JSON or Markdown.
 
 ## Current verified offline result
@@ -71,7 +71,7 @@ A live review is intentionally explicit:
 
 Savant does not receive the verifier controls, the fixed release, this build prompt, generated reports, receipts, the official upstream repair discussion, expected labels or any file path containing oracle terms. The packet assembler rejects hidden credential-like material, binary files, symlink escapes and allowlist violations.
 
-Live API usage was **not** performed in this development session because no SubQ key was available. Therefore all Savant precision, recall, exact-witness and token measurements remain unmeasured (`N/A`), not zero and not success.
+Authorized live API usage has now been recorded. In the final calendar trial, full-context Savant reached precision 1.00, recall 1.00 and exact-witness rate 5/6; removing the distant logistics policy dropped recall to 0.83 and exact witnesses to 1/6. In scheduling, bounded retrieval reached precision 1.00, recall 1.00 and exact-witness rate 6/6, while removing tenant policies dropped recall to 0.00. These are single stochastic trials, not proof of a general long-context advantage. Machine-readable rows are in `reports/live-benchmark-calendar-release.json` and `reports/live-benchmark-scheduling-window.json`; interpretation is in `BENCHMARK.md`.
 
 ## What Savant sees in one request
 
@@ -105,7 +105,7 @@ The current admissible corpora remain modest:
 - calendar packet: 60 files, about 136 KB, including the executable dependency closure of both pinned calendar libraries;
 - scheduling packet: 4 files, about 6.9 KB.
 
-The calendar corpus now exceeds the 24 KB retrieval baseline, but both datasets are still far below Savant's advertised 4M-token context and insufficient for a broad claim that long context is necessary. Aftershock does not pad the corpus. The strongest current evidence is the cross-file causal structure: tenant or regional policies, adapters and wrappers determine whether apparently similar callers are protected. The live benchmark must measure whether retrieval preserves those distant configuration files; until then, long-context superiority is unproven.
+The calendar corpus now exceeds the 24 KB retrieval baseline, but both datasets are still far below Savant's advertised 4M-token context and insufficient for a broad claim that long context is necessary. Aftershock does not pad the corpus. The live calendar trial is consistent with the thesis because removing the distant logistics policy made Savant miss the deep logistics consumer, but a single stochastic trial does not establish causality. The scheduling corpus is too small for retrieval-versus-full comparison; its tenant-policy ablation shows the configuration is causally important, not that long context is inherently superior.
 
 ## Offline benchmark semantics
 
@@ -129,7 +129,6 @@ It does not run diff-only Savant, bounded-retrieval Savant or full-context Savan
 
 ## Known limits and not tested
 
-- No live SubQ request, token usage, latency, rate-limit behavior or structured-output compatibility has been verified with the real service in this session.
 - The corpora are too small to prove a long-context advantage.
 - The consumer ecosystem is a workspace simulation, not independent external repositories.
 - Repair supports replaying the fixed upstream calendar release and one reviewed isolated consumer migration for unsigned calendar durations. Scheduling currently uses compatibility replay; a broader general migration framework is not implemented.
@@ -138,4 +137,4 @@ It does not run diff-only Savant, bounded-retrieval Savant or full-context Savan
 
 ## Submission status
 
-This repository snapshot is local source only. Do not post, publish, deploy, or submit the contest entry automatically. A human entrant must review the current rules, make the repository public, post on X with the required tags and complete the official form.
+This repository is public source. No X post, deployment or contest entry has been submitted by Aftershock automation. A human entrant must review the current rules, post on X with the required tags and complete the official form.

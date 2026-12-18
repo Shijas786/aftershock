@@ -165,6 +165,24 @@ test("prediction validation accepts complete valid output and verification repro
   assert.equal(target?.repairVerified, true);
 });
 
+test("call-path validation accepts evidence-grounded references and rejects invented labels", () => {
+  const experiment = getExperiment("calendar-release");
+  const packet = assemblePacket("calendar-release");
+  const prediction = validPrediction();
+  const target = prediction.assessments.find((assessment) => assessment.consumerId === "C-01");
+  assert.ok(target);
+  target.callPath = [
+    "fixtures/calendar/calendarConsumers.ts:0053 durationDaysBetween",
+    "durationDaysBetween",
+    "node_modules/date-candidate/intervalToDuration/index.js:0059"
+  ];
+  assert.deepEqual(validatePrediction(prediction, experiment, packet).errors, []);
+  target.callPath = ["C-01.run", "inventedOraclePath"];
+  const errors = validatePrediction(prediction, experiment, packet).errors;
+  assert.ok(errors.some((error) => error.includes("unsupported call path step C-01.run")));
+  assert.ok(errors.some((error) => error.includes("unsupported call path step inventedOraclePath")));
+});
+
 test("prediction verification also runs in a scrubbed worker process", async () => {
   const verification = await verifyPredictionInWorker("calendar-release", validPrediction());
   const target = verification.find((item) => item.consumerId === "C-01");
@@ -189,8 +207,16 @@ test("mock transport exercises the Savant request, sealed receipt and worker wit
     assert.equal(body.model, "subq-savant-1.4");
     assert.equal(body.response_format.json_schema.strict, true);
     assert.match(body.messages[1].content, /calendarConsumers\.ts/);
+    assert.equal(body.stream, true);
     assert.doesNotMatch(body.messages[1].content, /date-repaired|2\.29\.2|logisticsPolicy\.ts sha256=/);
-    return Response.json({choices:[{message:{content:JSON.stringify(validPrediction())}}]});
+    const content = JSON.stringify(validPrediction());
+    const stream = [
+      `data: ${JSON.stringify({ choices: [{ delta: { content }, finish_reason: null }] })}\n\n`,
+      `data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: "stop" }] })}\n\n`,
+      `data: ${JSON.stringify({ choices: [], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } })}\n\n`,
+      "data: [DONE]\n\n"
+    ].join("");
+    return new Response(stream, { status: 200, headers: { "content-type": "text/event-stream" } });
   });
   const result = await runLiveSavantReview("calendar-release", {
     confirm: true, method: "full", excludeFileId: "fixtures/calendar/logisticsPolicy.ts"

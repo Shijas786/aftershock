@@ -107,8 +107,44 @@ These are mechanical runner results, not model results.
 | Calendar release | 6 | 4 | 0 | 0.60 | 1.00 | yes; isolated consumer migration also verified | 0 |
 | Scheduling boundary | 6 | 6 | 0 | 0.50 | 1.00 | yes | 0 |
 
-Live Savant rows are intentionally absent until an authorized real response exists. See `reports/offline-sample.json` for the machine-readable offline sample.
+Live Savant rows are no longer absent for the calendar experiment. See `reports/live-benchmark-calendar-release.json` for machine-readable final rows and `reports/offline-sample.json` for the offline sample.
+
+## Dated amendment — 2026-12-18 live harness shakedown
+
+After the first authorized calendar shakedown, three harness defects were corrected before the final rows below were accepted:
+
+1. diff-only evidence was narrowed from the whole dependency closure to the changed API implementation pair, release manifest and input contract;
+2. the shared roster began disclosing each consumer's supported static call-path labels, and call-path validation was changed to accept either those labels or evidence-grounded file/line/function references rather than invented labels;
+3. Chat Completions transport switched to server-sent events so long generations do not look like idle non-streaming connections. This does not change evidence, scoring or model parameters.
+
+The first shakedown rows are treated as harness-development evidence only and are not mixed into the final table. A failed validation still consumes provider tokens; when usage is available it is reported instead of hidden.
+
+## Authorized live measurements — calendar release, 2026-12-18
+
+Single stochastic trial per method; temperature is fixed by Savant at 1. Exact-witness rate is stricter than affected-consumer recall because the declarative input and complete canonical output strings must reproduce.
+
+| Method | Status | TP | FP | FN | TN | Precision | Recall | Exact witnesses | Total tokens | Latency |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Diff-only | evidence-validation failure: missing unaffected-consumer citations for C-09 and C-11 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | 24,348 | not recorded in receipt |
+| Bounded retrieval | completed | 5 | 0 | 1 | 6 | 1.00 | 0.83 | 1/6 | 25,168 | 147.7s |
+| Full context | completed | 6 | 0 | 0 | 6 | 1.00 | 1.00 | 5/6 | 65,843 | 184.0s |
+| Full context without distant logistics policy | completed | 5 | 0 | 1 | 6 | 1.00 | 0.83 | 1/6 | 67,211 | 215.7s |
+
+Interpretation is narrow but real: on this single calendar trial, full context found the complete affected set with no false positives, while the same request without the distant logistics policy abstained on the deep logistics consumer C-06. Retrieval also abstained on C-06 even though it selected the relevant consumer and wrapper files. This is consistent with the release-impact thesis, but one stochastic trial cannot prove causality or a general long-context advantage.
+
+## Authorized live measurements — scheduling window, 2026-12-18
+
+The scheduling corpus is only 6,829 bytes, so bounded retrieval selects the same four files as full context. Retrieval and full are therefore not a meaningful context-size comparison here; differences are stochastic output behavior. The tenant-policy ablation is still informative because it removes the causal configuration while leaving SDK and consumer source intact.
+
+| Method | Status | TP | FP | FN | TN | Precision | Recall | Exact witnesses | Total tokens | Latency |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Diff-only | evidence-validation failure: incomplete roster, missing regression inputs and citations | N/A | N/A | N/A | N/A | N/A | N/A | N/A | 15,682 | not recorded in receipt |
+| Bounded retrieval | completed | 6 | 0 | 0 | 6 | 1.00 | 1.00 | 6/6 | 19,807 | 186.0s |
+| Full context | evidence-validation failure: incomplete regression inputs and citations | N/A | N/A | N/A | N/A | N/A | N/A | N/A | 14,840 | not recorded in receipt |
+| Full context without tenant policies | completed | 0 | 0 | 6 | 0 | N/A | 0.00 | 0/6 | 8,793 | 50.1s |
+
+The strongest scheduling result is the bounded-retrieval run: exact affected-consumer recall and exact witness reproduction for all six affected consumers. Because retrieval equaled full context on this small corpus, it does **not** establish a long-context advantage. The ablation is nevertheless striking: without tenant policies Savant abstained on every consumer rather than inventing witnesses, so recall fell from 1.00 to 0.00 in this trial.
 
 ## Next experiment most likely to change the conclusion
 
-Run one matched triplet on the scheduling experiment — diff-only, bounded retrieval and full context — with the tenant policy file present, then repeat the full-context ablation without that file. Because paired callers differ only through distant tenant configuration, this is the shortest experiment that can test whether full context preserves evidence retrieval loses.
+Scale the calendar-style corpus with additional realistic consumers and independent modules until bounded retrieval must omit at least one causally important policy or wrapper, then repeat each method at least three times at fixed seeds and record variance. One trial is enough to demonstrate executable proof, not enough to separate evidence access from stochastic structured-output compliance.
