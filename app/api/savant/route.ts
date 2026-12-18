@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runLiveSavantReview } from "@/src/engine/savant";
+import { isLocalRequest } from "@/src/runner/localRequest";
 import type { ExperimentId } from "@/src/engine/types";
 
 export const runtime = "nodejs";
@@ -7,12 +8,7 @@ export const maxDuration = 300;
 
 export async function POST(request: NextRequest) {
   try {
-    const host = request.headers.get("host") || "";
-    if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)) {
-      return NextResponse.json({ error: "live review is restricted to loopback local operation" }, { status: 403 });
-    }
-    const origin = request.headers.get("origin");
-    if (origin && origin !== new URL(request.url).origin) {
+    if (!isLocalRequest(request)) {
       return NextResponse.json({ error: "cross-origin live review rejected" }, { status: 403 });
     }
     const body = await request.json();

@@ -38,7 +38,11 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. The app starts in **Local replay · no model prediction** mode. Select **Run analysis**. The runner executes baseline, candidate and repair behavior for every documented fixture case.
+Open http://localhost:3000. **Run analysis** starts a local replay without model predictions. The runner executes baseline, candidate and repair behavior for every documented fixture case.
+
+Use **Play release timeline** or scrub between **Baseline**, **Candidate** and **Repair**. These stages replay the most recent observations without making network requests. The map and affected count follow the selected stage; **Comparison** evaluates the candidate. **Presentation mode** focuses on the current path and output; Escape returns to the workspace. **Inspect release change** shows excerpts from the installed library or scheduling source, and the source links open numbered files. Savant reviews are compared within the current experiment until reset, refresh or a change of experiment.
+
+Select a workflow on the **Impact map** or in **Workflows**. Inspect the dependency path, switch test cases and compare the three outputs in **Execution evidence**. **Apply fix & retest** uses the isolated calendar migration or the scheduling compatibility replay. **Comparison** shows observed counts, static control scores and JSON/Markdown downloads. **Evidence** opens the full packet preview and Savant controls, including bounded retrieval, release files only, and withholding one configuration file from full context.
 
 Useful commands:
 
@@ -80,7 +84,7 @@ The full-context packet contains only allowlisted pre-release evidence:
 - routing and tenant/regional policy files;
 - the public input and canonical-output contract.
 
-Files are deterministically sorted and include stable IDs, SHA-256 digests, UTF-8 byte counts and numbered lines. The packet preview in the left rail is the actual evidence prefix, not a decorative summary. Full mode does not silently truncate, chunk, retrieve or summarize; if a future corpus exceeds the available context, the run must fail explicitly or use a separately named smaller dataset.
+Files are deterministically sorted and include stable IDs, SHA-256 digests, UTF-8 byte counts and numbered lines. The Evidence tab previews the full packet's prefix, not a filtered review. Full mode does not silently truncate, chunk, retrieve or summarize; if a future corpus exceeds the available context, the run must fail explicitly or use a separately named smaller dataset.
 
 ## What the runner verifies
 
@@ -90,7 +94,7 @@ For each consumer and documented input case, the trusted fixture executes:
 - candidate (`candidate`);
 - repair compatibility behavior (`repaired`).
 
-The verifier compares complete canonical outputs such as `credit_days:1`, `eligible:false`, or `error:RangeError`. It distinguishes thrown exceptions from wrong values, handles consumers that swallow exceptions, validates baseline contract conformance, executes placebo same-version controls and records all outputs. A repair is verified only when every mismatching tested case returns to its baseline output.
+The verifier compares complete canonical outputs such as `credit_days:1`, `eligible:false`, or `error:RangeError`. It distinguishes thrown exceptions from wrong values, handles consumers that swallow exceptions, checks for baseline exceptions, executes placebo same-version controls and records all outputs. A repair is verified only when every tested case matches its baseline output, including previously unaffected workflows.
 
 A separate low-privilege OS sandbox is **not** claimed. The fixture code is trusted, version-pinned and executed in a separate scrubbed worker process with no fixture access to secrets, bounded inputs, timeout and output caps. Arbitrary model-generated code, shell commands and patches are rejected by design.
 

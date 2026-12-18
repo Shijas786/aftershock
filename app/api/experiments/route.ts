@@ -21,7 +21,7 @@ export async function GET() {
       packet: {
         sha256: packet.sha256,
         bytes: packet.bytes,
-        files: packet.files.map(({ content: _content, ...file }) => file),
+        files: packet.files,
         omitted: packet.omitted,
         preview: packet.text.slice(0, 6000)
       }

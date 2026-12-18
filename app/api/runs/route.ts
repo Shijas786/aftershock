@@ -1,17 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runExperimentInWorker } from "@/src/runner/execute";
 import { writeReceipt } from "@/src/runner/receipts";
+import { isLocalRequest } from "@/src/runner/localRequest";
 import type { ExperimentId } from "@/src/engine/types";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   try {
-    const host = request.headers.get("host") || "";
-    if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)) {
-      return NextResponse.json({ error: "runner is restricted to loopback local operation" }, { status: 403 });
-    }
-    if (new URL(request.url).origin !== request.headers.get("origin") && request.headers.get("origin")) {
+    if (!isLocalRequest(request)) {
       return NextResponse.json({ error: "cross-origin run rejected" }, { status: 403 });
     }
     const body = await request.json();

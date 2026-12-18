@@ -10,12 +10,43 @@ import { buildImpactGraph } from "@/src/engine/graph";
 import { validatePrediction } from "@/src/engine/validatePrediction";
 import { packetForMethod, runLiveSavantReview, verifyPredictionInputs } from "@/src/engine/savant";
 import { evaluateExperiment } from "@/src/runner/evaluate";
+import { isLocalRequest } from "@/src/runner/localRequest";
+import { changedWorkflows } from "@/src/engine/replay";
 import { verifyPredictionInWorker } from "@/src/runner/verifyPredictionExecute";
 import { scoreAffected } from "@/src/runner/score";
 import { materializeNormalizeOrderMigration } from "@/verifier/migrations/normalizeOrderMigration";
 import type { ConsumerDefinition, ImpactPrediction } from "@/src/engine/types";
 
 const require = createRequire(import.meta.url);
+
+test("local browser requests use the original host, including port", () => {
+  const check = (host: string, origin: string) =>
+    isLocalRequest(new Request("http://localhost:3218/api/runs", { headers: { host, origin } }));
+  assert.ok(check("127.0.0.1:3218", "http://127.0.0.1:3218"));
+  assert.ok(check("localhost:3218", "http://localhost:3218"));
+  assert.ok(!check("localhost:3218", "http://localhost:3219"));
+  assert.ok(!check("127.0.0.1:3218", "http://example.org"));
+  assert.ok(!check("example.org", "http://example.org"));
+});
+
+test("a migration cannot break an unaffected workflow and still pass", () => {
+  const consumer = experiments["calendar-release"].consumers.find(c => c.id === "C-03")!;
+  const altered = new Map([[consumer.id, { ...consumer, run: () => "value:broken" }]]);
+  const report = evaluateExperiment("calendar-release", "library-release", "test", altered);
+  assert.equal(report.repair.verified, false);
+  assert.ok(report.repair.remainingMismatches.includes(`C-03/${consumer.cases[0].id}`));
+  assert.deepEqual([...changedWorkflows(report, "repaired")!], ["C-03"]);
+});
+
+test("timeline distinguishes unrun, baseline, observed regressions and repair", () => {
+  assert.equal(changedWorkflows(null, "candidate"), null);
+  for (const id of ["calendar-release", "scheduling-window"] as const) {
+    const report = evaluateExperiment(id);
+    assert.equal(changedWorkflows(report, "base")?.size, 0);
+    assert.equal(changedWorkflows(report, "candidate")?.size, 6);
+    assert.equal(changedWorkflows(report, "repaired")?.size, 0);
+  }
+});
 
 test("pinned date-fns control reproduces regression and repair", () => {
   const evaluate = (alias: string) => require(`${alias}/intervalToDuration`)({
@@ -138,6 +169,35 @@ test("prediction verification also runs in a scrubbed worker process", async () 
   const verification = await verifyPredictionInWorker("calendar-release", validPrediction());
   const target = verification.find((item) => item.consumerId === "C-01");
   assert.equal(target?.reproduced, true);
+});
+
+test("mock transport exercises the Savant request, sealed receipt and worker without a live key", async t => {
+  const key = process.env.SUBQ_API_KEY;
+  process.env.SUBQ_API_KEY = "offline-test";
+  t.after(() => {
+    if (key === undefined) delete process.env.SUBQ_API_KEY;
+    else process.env.SUBQ_API_KEY = key;
+  });
+  const writes: string[] = [];
+  t.mock.method(fs, "writeFileSync", (file: string, content: string) => {
+    assert.equal(path.dirname(file), path.join(process.cwd(), "receipts"));
+    writes.push(JSON.parse(content).kind);
+  });
+  const transport = t.mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
+    assert.equal(url, "https://api.subq.ai/v1/chat/completions");
+    const body = JSON.parse(String(options.body));
+    assert.equal(body.model, "subq-savant-1.4");
+    assert.equal(body.response_format.json_schema.strict, true);
+    assert.match(body.messages[1].content, /calendarConsumers\.ts/);
+    assert.doesNotMatch(body.messages[1].content, /date-repaired|2\.29\.2|logisticsPolicy\.ts sha256=/);
+    return Response.json({choices:[{message:{content:JSON.stringify(validPrediction())}}]});
+  });
+  const result = await runLiveSavantReview("calendar-release", {
+    confirm: true, method: "full", excludeFileId: "fixtures/calendar/logisticsPolicy.ts"
+  });
+  assert.equal(transport.mock.callCount(), 1);
+  assert.deepEqual(writes, ["prediction", "verdict"]);
+  assert.equal(result.verification.find(v => v.consumerId === "C-01")?.reproduced, true);
 });
 
 test("wrong expected oracle cannot pass even when a separate input fails", () => {

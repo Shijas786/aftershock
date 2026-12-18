@@ -84,7 +84,7 @@ export function evaluateExperiment(
 
   const regressionKeys = new Set(observations.filter((obs) => obs.changed && obs.contractBaseline).map((obs) => obs.consumerId));
   const remainingMismatches = observations
-    .filter((obs) => obs.changed && obs.contractBaseline && obs.repaired.canonical !== obs.baseline.canonical)
+    .filter((obs) => obs.repaired.canonical !== obs.baseline.canonical)
     .map((obs) => `${obs.consumerId}/${obs.caseId}`);
   const roster = experiment.consumers.map((consumer) => consumer.id);
   const staticPredicted = experiment.consumers
